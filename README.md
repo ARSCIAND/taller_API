@@ -11,6 +11,7 @@ API REST para gestionar tareas y categorías, desarrollada con Spring Boot como 
 - springdoc-openapi (Swagger UI)
 - Lombok
 - JUnit 5 y MockMvc
+- Docker
 
 ## Cómo ejecutarlo
 
@@ -121,6 +122,7 @@ El historial se organizó por taller al publicar el repositorio: cada uno tiene 
 | 4.1 | Manejo global de excepciones y validaciones | [`taller-4.1`](https://github.com/ARSCIAND/taller_API/tree/taller-4.1) |
 | 5.1 | Spring Security y JWT | [`taller-5.1`](https://github.com/ARSCIAND/taller_API/tree/taller-5.1) |
 | 5.2 | Políticas CORS | [`taller-5.2`](https://github.com/ARSCIAND/taller_API/tree/taller-5.2) |
+| 6.1 | Despliegue con Docker, Render y Aiven | [`taller-6.1`](https://github.com/ARSCIAND/taller_API/tree/taller-6.1) |
 
 Para ver el código de un taller: `git checkout taller-3.1`. Para volver al final: `git checkout main`.
 
@@ -131,6 +133,28 @@ Para ver el código de un taller: `git checkout taller-3.1`. Para volver al fina
 ```
 
 Necesitan MySQL en marcha. Los que escriben datos revierten sus cambios al terminar.
+
+## Despliegue en Render y Aiven
+
+El `Dockerfile` compila la aplicación y la ejecuta con la memoria limitada para el plan gratuito de Render (512 MB). El perfil `prod` (`application-prod.yaml`) lee las credenciales del entorno.
+
+1. Crea un servicio MySQL gratuito en [Aiven](https://aiven.io) y copia sus datos de conexión.
+2. En [Render](https://render.com), crea un **Web Service** a partir de este repositorio, con runtime **Docker** e instancia **Free**.
+3. Agrega estas variables de entorno:
+
+   | Variable | Valor |
+   |---|---|
+   | `SPRING_PROFILES_ACTIVE` | `prod` |
+   | `SPRING_DB_URL` | `jdbc:mysql://<host>:<puerto>/defaultdb?sslmode=require` |
+   | `SPRING_DB_USER` | Usuario de Aiven |
+   | `SPRING_DB_PASSWORD` | Contraseña de Aiven |
+   | `TASKFLOW_JWT_SECRET` | Texto aleatorio de 32 caracteres o más |
+   | `TASKFLOW_AUTH_PASSWORD` | Contraseña del usuario `admin` |
+   | `TASKFLOW_CORS_ALLOWED_ORIGINS` | Opcional: orígenes del frontend, separados por comas |
+
+4. Cuando termine el despliegue, abre `/swagger-ui.html` en la URL pública.
+
+Si falta una variable obligatoria, la aplicación no arranca. En el plan gratuito, la primera petición después de un rato de inactividad puede tardar cerca de un minuto.
 
 ## Licencia
 

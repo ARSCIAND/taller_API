@@ -1,0 +1,24 @@
+# Perfil de producción (SPRING_PROFILES_ACTIVE=prod). Completa y reemplaza a application.yaml.
+# Las variables sin valor por defecto son obligatorias: si falta una, la aplicación no arranca.
+server:
+  port: ${PORT:8081}
+  # Render termina HTTPS en su proxy; sin esto, la API rechaza por CORS las peticiones de Swagger UI.
+  forward-headers-strategy: framework
+
+spring:
+  datasource:
+    url: ${SPRING_DB_URL}
+    username: ${SPRING_DB_USER}
+    password: ${SPRING_DB_PASSWORD}
+  jpa:
+    show-sql: false
+
+taskflow:
+  environment: Producción (Render + Aiven)
+  security:
+    jwt:
+      secret: ${TASKFLOW_JWT_SECRET}
+    auth:
+      password: ${TASKFLOW_AUTH_PASSWORD}
+    cors:
+      allowed-origins: ${TASKFLOW_CORS_ALLOWED_ORIGINS:http://localhost:3000}
