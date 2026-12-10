@@ -1,7 +1,7 @@
 package com.taskflow.api.service;
 
 import com.taskflow.api.dto.TaskStatsResponse;
-import com.taskflow.api.model.Task;
+import com.taskflow.api.dto.TaskResponseDTO;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,9 +22,9 @@ public class TaskStatsService {
     }
     @Transactional(readOnly = true)
     public TaskStatsResponse calculateStats() {
-        List<Task> tasks = this.taskService.getAllTasks();
+        List<TaskResponseDTO> tasks = this.taskService.getAllTasks(null, null);
         int total = tasks.size();
-        int completed = (int) tasks.stream().filter(Task::isCompleted).count();
+        int completed = (int) tasks.stream().filter(TaskResponseDTO::completed).count();
         int pending = total - completed;
 
         return new TaskStatsResponse(total, completed, pending, this.environment);
