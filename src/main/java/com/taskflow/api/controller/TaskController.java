@@ -13,6 +13,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.headers.Header;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
@@ -25,6 +26,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/v1/tasks")
 @Tag(name = "Tareas", description = "Operaciones para consultar y administrar tareas.")
+@SecurityRequirement(name = "bearerAuth")
 public class TaskController {
 
     private final TaskService taskService;
@@ -39,6 +41,8 @@ public class TaskController {
             @ApiResponse(responseCode = "200", description = "Lista de tareas obtenida",
                     content = @Content(array = @ArraySchema(schema = @Schema(implementation = TaskResponseDTO.class)))),
             @ApiResponse(responseCode = "400", description = "Un parámetro no tiene un formato válido",
+                    content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class))),
+            @ApiResponse(responseCode = "401", description = "Se requiere un token Bearer válido",
                     content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class))),
             @ApiResponse(responseCode = "500", description = "Error inesperado del servidor",
                     content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class)))
@@ -60,6 +64,8 @@ public class TaskController {
                     content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class))),
             @ApiResponse(responseCode = "404", description = "No existe una tarea con ese identificador",
                     content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class))),
+            @ApiResponse(responseCode = "401", description = "Se requiere un token Bearer válido",
+                    content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class))),
             @ApiResponse(responseCode = "500", description = "Error inesperado del servidor",
                     content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class)))
     })
@@ -79,6 +85,8 @@ public class TaskController {
             @ApiResponse(responseCode = "400", description = "El cuerpo JSON o los campos enviados no son válidos",
                     content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class))),
             @ApiResponse(responseCode = "409", description = "Se alcanzó el límite configurado de tareas",
+                    content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class))),
+            @ApiResponse(responseCode = "401", description = "Se requiere un token Bearer válido",
                     content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class))),
             @ApiResponse(responseCode = "500", description = "Error inesperado del servidor",
                     content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class)))
@@ -101,6 +109,8 @@ public class TaskController {
                     content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class))),
             @ApiResponse(responseCode = "404", description = "No existe una tarea con ese identificador",
                     content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class))),
+            @ApiResponse(responseCode = "401", description = "Se requiere un token Bearer válido",
+                    content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class))),
             @ApiResponse(responseCode = "500", description = "Error inesperado del servidor",
                     content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class)))
     })
@@ -121,6 +131,8 @@ public class TaskController {
                     content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class))),
             @ApiResponse(responseCode = "404", description = "No existe una tarea con ese identificador",
                     content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class))),
+            @ApiResponse(responseCode = "401", description = "Se requiere un token Bearer válido",
+                    content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class))),
             @ApiResponse(responseCode = "500", description = "Error inesperado del servidor",
                     content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class)))
     })
@@ -138,6 +150,8 @@ public class TaskController {
             @ApiResponse(responseCode = "400", description = "El identificador tiene un formato inválido",
                     content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class))),
             @ApiResponse(responseCode = "404", description = "No existe una tarea con ese identificador",
+                    content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class))),
+            @ApiResponse(responseCode = "401", description = "Se requiere un token Bearer válido",
                     content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class))),
             @ApiResponse(responseCode = "500", description = "Error inesperado del servidor",
                     content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class)))

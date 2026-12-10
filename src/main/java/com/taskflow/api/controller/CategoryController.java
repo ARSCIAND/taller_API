@@ -13,6 +13,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.headers.Header;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
@@ -25,6 +26,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/v1/categories")
 @Tag(name = "Categorías", description = "Operaciones para consultar y administrar categorías.")
+@SecurityRequirement(name = "bearerAuth")
 public class CategoryController {
 
     private final CategoryService categoryService;
@@ -38,6 +40,8 @@ public class CategoryController {
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Lista de categorías obtenida",
                     content = @Content(array = @ArraySchema(schema = @Schema(implementation = CategoryResponseDTO.class)))),
+            @ApiResponse(responseCode = "401", description = "Se requiere un token Bearer válido",
+                    content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class))),
             @ApiResponse(responseCode = "500", description = "Error inesperado del servidor",
                     content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class)))
     })
@@ -53,6 +57,8 @@ public class CategoryController {
             @ApiResponse(responseCode = "400", description = "El identificador tiene un formato inválido",
                     content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class))),
             @ApiResponse(responseCode = "404", description = "No existe una categoría con ese identificador",
+                    content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class))),
+            @ApiResponse(responseCode = "401", description = "Se requiere un token Bearer válido",
                     content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class))),
             @ApiResponse(responseCode = "500", description = "Error inesperado del servidor",
                     content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class)))
@@ -73,6 +79,8 @@ public class CategoryController {
             @ApiResponse(responseCode = "400", description = "El cuerpo JSON o los campos enviados no son válidos",
                     content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class))),
             @ApiResponse(responseCode = "409", description = "Ya existe una categoría con ese nombre",
+                    content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class))),
+            @ApiResponse(responseCode = "401", description = "Se requiere un token Bearer válido",
                     content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class))),
             @ApiResponse(responseCode = "500", description = "Error inesperado del servidor",
                     content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class)))
@@ -97,6 +105,8 @@ public class CategoryController {
                     content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class))),
             @ApiResponse(responseCode = "409", description = "El nombre ya pertenece a otra categoría",
                     content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class))),
+            @ApiResponse(responseCode = "401", description = "Se requiere un token Bearer válido",
+                    content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class))),
             @ApiResponse(responseCode = "500", description = "Error inesperado del servidor",
                     content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class)))
     })
@@ -115,6 +125,8 @@ public class CategoryController {
             @ApiResponse(responseCode = "400", description = "El identificador tiene un formato inválido",
                     content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class))),
             @ApiResponse(responseCode = "404", description = "No existe una categoría con ese identificador",
+                    content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class))),
+            @ApiResponse(responseCode = "401", description = "Se requiere un token Bearer válido",
                     content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class))),
             @ApiResponse(responseCode = "500", description = "Error inesperado del servidor",
                     content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class)))

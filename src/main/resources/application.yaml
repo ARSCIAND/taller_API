@@ -35,3 +35,12 @@ taskflow:
   max-tasks: 100
   stats:
     enabled: true
+  security:
+    jwt:
+
+      secret: ${TASKFLOW_JWT_SECRET:TaskFlow-local-dev-JWT-signing-secret-change-me-2026}
+      expiration-ms: ${TASKFLOW_JWT_EXPIRATION_MS:28800000}
+    auth:
+
+      username: ${TASKFLOW_AUTH_USERNAME:admin}
+      password: ${TASKFLOW_AUTH_PASSWORD:admin123}

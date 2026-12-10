@@ -2,14 +2,15 @@ package com.taskflow.api.controller;
 
 import com.jayway.jsonpath.JsonPath;
 import jakarta.persistence.EntityManager;
+import jakarta.servlet.Filter;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.WebApplicationContext;
 
@@ -30,6 +31,10 @@ class ControllerApplicationTests {
 	private WebApplicationContext context;
 
 	@Autowired
+	@Qualifier("springSecurityFilterChain")
+	private Filter springSecurityFilterChain;
+
+	@Autowired
 	private EntityManager entityManager;
 
 	@Value("${taskflow.environment}")
@@ -38,8 +43,8 @@ class ControllerApplicationTests {
 	private MockMvc mockMvc;
 
 	@BeforeEach
-	void setUp() {
-		this.mockMvc = MockMvcBuilders.webAppContextSetup(context).build();
+	void setUp() throws Exception {
+		this.mockMvc = TestSecurity.authenticatedMockMvc(context, springSecurityFilterChain);
 	}
 
 	@Test
