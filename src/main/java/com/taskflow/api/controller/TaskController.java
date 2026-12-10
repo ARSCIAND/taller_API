@@ -19,8 +19,10 @@ public class TaskController {
     }
 
     @GetMapping
-    public List<Task> getAllTasks() {
-        return taskService.getAllTasks();
+    public List<Task> getAllTasks(
+            @RequestParam(required = false) Boolean completed,
+            @RequestParam(required = false) String search) {
+        return taskService.filterTasks(completed, search);
     }
 
     @GetMapping("/{id}")

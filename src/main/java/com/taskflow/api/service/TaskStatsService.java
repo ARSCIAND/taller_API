@@ -4,6 +4,7 @@ import com.taskflow.api.dto.TaskStatsResponse;
 import com.taskflow.api.model.Task;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -19,6 +20,7 @@ public class TaskStatsService {
         this.taskService = taskService;
         this.environment = environment;
     }
+    @Transactional(readOnly = true)
     public TaskStatsResponse calculateStats() {
         List<Task> tasks = this.taskService.getAllTasks();
         int total = tasks.size();

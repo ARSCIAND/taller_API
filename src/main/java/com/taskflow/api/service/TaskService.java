@@ -1,52 +1,62 @@
 package com.taskflow.api.service;
 
 import com.taskflow.api.model.Task;
+import com.taskflow.api.repository.TaskRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
-import java.util.concurrent.CopyOnWriteArrayList;
-import java.util.concurrent.atomic.AtomicLong;
 
 @Service
 public class TaskService {
 
-    private final List<Task> tasks = new CopyOnWriteArrayList<>();
-    private final AtomicLong nextId = new AtomicLong(1);
+    private final TaskRepository taskRepository;
     private final int maxTasks;
 
-    public TaskService(@Value("${taskflow.max-tasks:50}") int maxTasks) {
+    public TaskService(TaskRepository taskRepository,
+                       @Value("${taskflow.max-tasks:100}") int maxTasks) {
+        this.taskRepository = taskRepository;
         this.maxTasks = maxTasks;
-        createTask("Configurar Spring Boot", "Inicializar Estructura de TaskFlow API");
-        createTask("Estudiar IoC y Beans", "Comprender Inyección de Dependencias");
     }
 
+    @Transactional(readOnly = true)
     public List<Task> getAllTasks() {
-        return List.copyOf(tasks);
+        return taskRepository.findAll();
     }
 
+    @Transactional(readOnly = true)
+    public List<Task> filterTasks(Boolean completed, String searchTitle) {
+        if (completed != null) {
+            return taskRepository.findByCompleted(completed);
+        }
+        if (searchTitle != null && !searchTitle.isBlank()) {
+            return taskRepository.findByTitleContainingIgnoreCase(searchTitle.trim());
+        }
+        return taskRepository.findAll();
+    }
+
+    @Transactional(readOnly = true)
     public Optional<Task> getTaskById(Long id) {
-        return tasks.stream().filter(task -> task.getId().equals(id)).findFirst();
+        return taskRepository.findById(id);
     }
 
+    @Transactional
     public Task createTask(String title, String description) {
-        if (tasks.size() >= maxTasks) {
+        if (taskRepository.count() >= maxTasks) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Lista de tareas llena");
         }
-        Task task = new Task(title, description);
-        task.setId(nextId.getAndIncrement());
-        task.setCreatedAt(LocalDateTime.now());
-        tasks.add(task);
-        return task;
+        return taskRepository.save(new Task(title, description));
     }
 
+    @Transactional
     public Optional<Task> markAsCompleted(Long id) {
-        Optional<Task> found = getTaskById(id);
-        found.ifPresent(task -> task.setCompleted(true));
-        return found;
+        return taskRepository.findById(id).map(task -> {
+            task.setCompleted(true);
+            return taskRepository.save(task);
+        });
     }
 }
