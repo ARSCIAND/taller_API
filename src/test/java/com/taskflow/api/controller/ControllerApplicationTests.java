@@ -1,6 +1,7 @@
 package com.taskflow.api.controller;
 
 import com.jayway.jsonpath.JsonPath;
+import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -9,7 +10,10 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.WebApplicationContext;
+
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -19,10 +23,14 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
+@Transactional
 class ControllerApplicationTests {
 
 	@Autowired
 	private WebApplicationContext context;
+
+	@Autowired
+	private EntityManager entityManager;
 
 	@Value("${taskflow.environment}")
 	private String environment;
@@ -36,6 +44,15 @@ class ControllerApplicationTests {
 
 	@Test
 	void contextLoads() {
+	}
+
+	@Test
+	void categoriesSeededFromDataSql() {
+		Long count = entityManager
+				.createQuery("SELECT COUNT(c) FROM Category c WHERE c.name IN :names", Long.class)
+				.setParameter("names", List.of("Trabajo", "Personal", "Estudio"))
+				.getSingleResult();
+		assertThat(count).isEqualTo(3L);
 	}
 
 	@Test
