@@ -2,12 +2,11 @@ package com.taskflow.api.service;
 
 import com.taskflow.api.dto.CategoryRequestDTO;
 import com.taskflow.api.dto.CategoryResponseDTO;
+import com.taskflow.api.exception.DuplicateResourceException;
 import com.taskflow.api.model.Category;
 import com.taskflow.api.repository.CategoryRepository;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.Optional;
@@ -35,10 +34,10 @@ public class CategoryService {
     public CategoryResponseDTO createCategory(CategoryRequestDTO requestDTO) {
         String name = requestDTO.name();
         if (name == null || name.isBlank()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El nombre de la categoría es obligatorio");
+            throw new IllegalArgumentException("El nombre de la categoría es obligatorio");
         }
         if (categoryRepository.existsByNameIgnoreCase(name)) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Ya existe una categoría con el nombre: " + name);
+            throw new DuplicateResourceException("Ya existe una categoría con el nombre: " + name);
         }
         Category category = new Category(name, requestDTO.description());
         return CategoryResponseDTO.fromEntity(categoryRepository.save(category));
@@ -49,11 +48,11 @@ public class CategoryService {
         return categoryRepository.findById(id).map(category -> {
             String name = requestDTO.name();
             if (name == null || name.isBlank()) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El nombre de la categoría es obligatorio");
+                throw new IllegalArgumentException("El nombre de la categoría es obligatorio");
             }
             if (!category.getName().equalsIgnoreCase(name)
                     && categoryRepository.existsByNameIgnoreCase(name)) {
-                throw new ResponseStatusException(HttpStatus.CONFLICT, "Ya existe una categoría con el nombre: " + name);
+                throw new DuplicateResourceException("Ya existe una categoría con el nombre: " + name);
             }
             category.setName(name);
             category.setDescription(requestDTO.description());

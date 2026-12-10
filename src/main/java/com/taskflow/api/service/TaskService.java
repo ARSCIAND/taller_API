@@ -5,10 +5,8 @@ import com.taskflow.api.dto.TaskResponseDTO;
 import com.taskflow.api.model.Task;
 import com.taskflow.api.repository.TaskRepository;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.Optional;
@@ -46,7 +44,7 @@ public class TaskService {
     @Transactional
     public TaskResponseDTO createTask(TaskRequestDTO requestDTO) {
         if (taskRepository.count() >= maxTasks) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Lista de tareas llena");
+            throw new IllegalStateException("Lista de tareas llena");
         }
         Task task = new Task(requestDTO.title(), requestDTO.description());
         return TaskResponseDTO.fromEntity(taskRepository.save(task));

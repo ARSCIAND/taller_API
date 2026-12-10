@@ -1,6 +1,7 @@
 package com.taskflow.api.controller;
 
 import com.taskflow.api.dto.TaskStatsResponse;
+import com.taskflow.api.dto.ErrorResponseDTO;
 import com.taskflow.api.service.TaskStatsService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -27,7 +28,9 @@ public class StatsController {
     @Operation(summary = "Consultar estadísticas", description = "Calcula el total de tareas, completadas y pendientes.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Estadísticas calculadas",
-                    content = @Content(schema = @Schema(implementation = TaskStatsResponse.class)))
+                    content = @Content(schema = @Schema(implementation = TaskStatsResponse.class))),
+            @ApiResponse(responseCode = "500", description = "Error inesperado del servidor",
+                    content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class)))
     })
     public TaskStatsResponse getStats() {
         return taskStatsService.calculateStats();

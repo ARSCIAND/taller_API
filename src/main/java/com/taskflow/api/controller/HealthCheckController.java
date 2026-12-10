@@ -1,5 +1,6 @@
 package com.taskflow.api.controller;
 
+import com.taskflow.api.dto.ErrorResponseDTO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -25,7 +26,9 @@ public class HealthCheckController {
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "El servicio está disponible",
                     content = @Content(schema = @Schema(type = "object",
-                            example = "{\"status\":\"UP\",\"service\":\"Taskflow API\",\"timestamp\":\"2026-12-02T15:30:00\"}")))
+                            example = "{\"status\":\"UP\",\"service\":\"Taskflow API\",\"timestamp\":\"2026-12-02T15:30:00\"}"))),
+            @ApiResponse(responseCode = "500", description = "Error inesperado del servidor",
+                    content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class)))
     })
     public Map<String, Object> checkHealth() {
         return Map.of(
@@ -40,7 +43,10 @@ public class HealthCheckController {
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Mensaje recibido",
                     content = @Content(schema = @Schema(type = "string", example = "Hola TaskFlow"))),
-            @ApiResponse(responseCode = "400", description = "Falta el parámetro mensaje")
+            @ApiResponse(responseCode = "400", description = "Falta el parámetro mensaje",
+                    content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class))),
+            @ApiResponse(responseCode = "500", description = "Error inesperado del servidor",
+                    content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class)))
     })
     public String Mensaje(
             @Parameter(description = "Texto que debe devolver la API.", example = "Hola TaskFlow")

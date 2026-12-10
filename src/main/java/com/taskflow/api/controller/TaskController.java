@@ -1,7 +1,9 @@
 package com.taskflow.api.controller;
 
+import com.taskflow.api.dto.ErrorResponseDTO;
 import com.taskflow.api.dto.TaskRequestDTO;
 import com.taskflow.api.dto.TaskResponseDTO;
+import com.taskflow.api.exception.ResourceNotFoundException;
 import com.taskflow.api.service.TaskService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -12,6 +14,7 @@ import io.swagger.v3.oas.annotations.headers.Header;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
@@ -35,7 +38,10 @@ public class TaskController {
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Lista de tareas obtenida",
                     content = @Content(array = @ArraySchema(schema = @Schema(implementation = TaskResponseDTO.class)))),
-            @ApiResponse(responseCode = "400", description = "Un parámetro no tiene un formato válido")
+            @ApiResponse(responseCode = "400", description = "Un parámetro no tiene un formato válido",
+                    content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class))),
+            @ApiResponse(responseCode = "500", description = "Error inesperado del servidor",
+                    content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class)))
     })
     public ResponseEntity<List<TaskResponseDTO>> getAllTasks(
             @Parameter(description = "Filtra por estado de finalización.", example = "false")
@@ -50,26 +56,34 @@ public class TaskController {
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Tarea encontrada",
                     content = @Content(schema = @Schema(implementation = TaskResponseDTO.class))),
-            @ApiResponse(responseCode = "400", description = "El identificador tiene un formato inválido"),
-            @ApiResponse(responseCode = "404", description = "No existe una tarea con ese identificador")
+            @ApiResponse(responseCode = "400", description = "El identificador tiene un formato inválido",
+                    content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class))),
+            @ApiResponse(responseCode = "404", description = "No existe una tarea con ese identificador",
+                    content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class))),
+            @ApiResponse(responseCode = "500", description = "Error inesperado del servidor",
+                    content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class)))
     })
     public ResponseEntity<TaskResponseDTO> getTaskById(
             @Parameter(description = "Identificador único de la tarea.", example = "1") @PathVariable Long id) {
         return taskService.getTaskById(id)
                 .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+                .orElseThrow(() -> new ResourceNotFoundException("Tarea no encontrada con id: " + id));
     }
 
     @PostMapping
-    @Operation(summary = "Crear tarea", description = "Guarda una tarea. La respuesta incluye el recurso y su URL en Location.")
+    @Operation(summary = "Crear tarea", description = "Valida y guarda una tarea. La respuesta incluye el recurso y su URL en Location.")
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "Tarea creada",
                     content = @Content(schema = @Schema(implementation = TaskResponseDTO.class)),
                     headers = @Header(name = "Location", description = "URL de la tarea recién creada")),
-            @ApiResponse(responseCode = "400", description = "El cuerpo JSON no es válido"),
-            @ApiResponse(responseCode = "409", description = "Se alcanzó el límite configurado de tareas")
+            @ApiResponse(responseCode = "400", description = "El cuerpo JSON o los campos enviados no son válidos",
+                    content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class))),
+            @ApiResponse(responseCode = "409", description = "Se alcanzó el límite configurado de tareas",
+                    content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class))),
+            @ApiResponse(responseCode = "500", description = "Error inesperado del servidor",
+                    content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class)))
     })
-    public ResponseEntity<TaskResponseDTO> createTask(@RequestBody TaskRequestDTO requestDTO) {
+    public ResponseEntity<TaskResponseDTO> createTask(@Valid @RequestBody TaskRequestDTO requestDTO) {
         TaskResponseDTO createdTask = taskService.createTask(requestDTO);
         URI location = ServletUriComponentsBuilder.fromCurrentRequest()
                 .path("/{id}")
@@ -79,19 +93,23 @@ public class TaskController {
     }
 
     @PutMapping("/{id}")
-    @Operation(summary = "Actualizar tarea", description = "Reemplaza el título y la descripción de una tarea existente.")
+    @Operation(summary = "Actualizar tarea", description = "Valida y reemplaza el título y la descripción de una tarea existente.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Tarea actualizada",
                     content = @Content(schema = @Schema(implementation = TaskResponseDTO.class))),
-            @ApiResponse(responseCode = "400", description = "El identificador o el cuerpo JSON no son válidos"),
-            @ApiResponse(responseCode = "404", description = "No existe una tarea con ese identificador")
+            @ApiResponse(responseCode = "400", description = "El identificador, el JSON o los campos no son válidos",
+                    content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class))),
+            @ApiResponse(responseCode = "404", description = "No existe una tarea con ese identificador",
+                    content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class))),
+            @ApiResponse(responseCode = "500", description = "Error inesperado del servidor",
+                    content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class)))
     })
     public ResponseEntity<TaskResponseDTO> updateTask(
             @Parameter(description = "Identificador único de la tarea.", example = "1") @PathVariable Long id,
-            @RequestBody TaskRequestDTO requestDTO) {
+            @Valid @RequestBody TaskRequestDTO requestDTO) {
         return taskService.updateTask(id, requestDTO)
                 .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+                .orElseThrow(() -> new ResourceNotFoundException("Tarea no encontrada con id: " + id));
     }
 
     @PatchMapping("/{id}/complete")
@@ -99,27 +117,35 @@ public class TaskController {
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Tarea marcada como completada",
                     content = @Content(schema = @Schema(implementation = TaskResponseDTO.class))),
-            @ApiResponse(responseCode = "400", description = "El identificador tiene un formato inválido"),
-            @ApiResponse(responseCode = "404", description = "No existe una tarea con ese identificador")
+            @ApiResponse(responseCode = "400", description = "El identificador tiene un formato inválido",
+                    content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class))),
+            @ApiResponse(responseCode = "404", description = "No existe una tarea con ese identificador",
+                    content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class))),
+            @ApiResponse(responseCode = "500", description = "Error inesperado del servidor",
+                    content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class)))
     })
     public ResponseEntity<TaskResponseDTO> markAsCompleted(
             @Parameter(description = "Identificador único de la tarea.", example = "1") @PathVariable Long id) {
         return taskService.markAsCompleted(id)
                 .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+                .orElseThrow(() -> new ResourceNotFoundException("Tarea no encontrada con id: " + id));
     }
 
     @DeleteMapping("/{id}")
     @Operation(summary = "Eliminar tarea", description = "Elimina la tarea indicada.")
     @ApiResponses({
             @ApiResponse(responseCode = "204", description = "Tarea eliminada", content = @Content),
-            @ApiResponse(responseCode = "400", description = "El identificador tiene un formato inválido"),
-            @ApiResponse(responseCode = "404", description = "No existe una tarea con ese identificador")
+            @ApiResponse(responseCode = "400", description = "El identificador tiene un formato inválido",
+                    content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class))),
+            @ApiResponse(responseCode = "404", description = "No existe una tarea con ese identificador",
+                    content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class))),
+            @ApiResponse(responseCode = "500", description = "Error inesperado del servidor",
+                    content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class)))
     })
     public ResponseEntity<Void> deleteTask(
             @Parameter(description = "Identificador único de la tarea.", example = "1") @PathVariable Long id) {
         if (!taskService.deleteTask(id)) {
-            return ResponseEntity.notFound().build();
+            throw new ResourceNotFoundException("Tarea no encontrada con id: " + id);
         }
         return ResponseEntity.noContent().build();
     }
