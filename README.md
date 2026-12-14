@@ -134,11 +134,30 @@ Para ver el código de un taller: `git checkout taller-3.1`. Para volver al fina
 
 Necesitan MySQL en marcha. Los que escriben datos revierten sus cambios al terminar.
 
+## API publicada
+
+La API está desplegada en Render y usa una base de datos MySQL en Aiven.
+
+| Recurso | Enlace |
+|---|---|
+| Swagger UI | https://taskflow-api-prod-a0xa.onrender.com/swagger-ui.html |
+| API en Render | https://taskflow-api-prod-a0xa.onrender.com |
+| Base de datos MySQL en Aiven | `mysql-taskflow-db-andrescamiloanayag-6bea.b.aivencloud.com:26580` (base de datos `defaultdb`, conexión SSL) |
+
+Para probar los endpoints protegidos en Swagger:
+
+1. Ejecuta `POST /api/v1/auth/login` con el usuario `admin` y la contraseña de producción. Es distinta de `admin123`.
+2. Copia el `token` de la respuesta.
+3. Pulsa **Authorize**, pega solo el token (sin la palabra `Bearer`) y confirma.
+4. Prueba `GET /api/v1/tasks` y `POST /api/v1/tasks`.
+
+En el plan gratuito, Render apaga la API tras 15 minutos sin uso. La primera petición después de eso tarda cerca de un minuto en responder.
+
 ## Despliegue en Render y Aiven
 
 El `Dockerfile` compila la aplicación y la ejecuta con la memoria limitada para el plan gratuito de Render (512 MB). El perfil `prod` (`application-prod.yaml`) lee las credenciales del entorno.
 
-1. Crea un servicio MySQL gratuito en [Aiven](https://aiven.io) y copia sus datos de conexión.
+1. Crea un servicio MySQL en [Aiven](https://aiven.io) y copia sus datos de conexión. Aiven ya no ofrece plan gratuito para MySQL; el plan **Developer** se paga con los créditos de prueba, sin tarjeta.
 2. En [Render](https://render.com), crea un **Web Service** a partir de este repositorio, con runtime **Docker** e instancia **Free**.
 3. Agrega estas variables de entorno:
 
