@@ -1,6 +1,31 @@
 # TaskFlow API
 
+<p>
+  <img alt="Java 17" src="https://img.shields.io/badge/Java-17-E76F00?logo=openjdk&logoColor=white">
+  <img alt="Spring Boot 4.2" src="https://img.shields.io/badge/Spring%20Boot-4.2-6DB33F?logo=springboot&logoColor=white">
+  <img alt="MySQL 8" src="https://img.shields.io/badge/MySQL-8-4479A1?logo=mysql&logoColor=white">
+  <img alt="JWT" src="https://img.shields.io/badge/Auth-JWT-000000?logo=jsonwebtokens&logoColor=white">
+  <img alt="Docker" src="https://img.shields.io/badge/Docker-listo-2496ED?logo=docker&logoColor=white">
+  <a href="LICENSE"><img alt="Licencia Apache 2.0" src="https://img.shields.io/badge/licencia-Apache%202.0-blue"></a>
+</p>
+
 API REST para gestionar tareas y categorías, desarrollada con Spring Boot como proyecto integrador del curso. Guarda los datos en MySQL, se documenta con Swagger UI y protege sus endpoints con JWT.
+
+**API en vivo:** [Swagger UI en Render](https://taskflow-api-prod-a0xa.onrender.com/swagger-ui.html) (la primera petición puede tardar cerca de un minuto).
+
+## Contenido
+
+- [Tecnologías](#tecnologías)
+- [Cómo ejecutarlo](#cómo-ejecutarlo)
+- [Cómo usar la API](#cómo-usar-la-api)
+- [Endpoints](#endpoints)
+- [Estructura](#estructura)
+- [Talleres](#talleres)
+- [Tests](#tests)
+- [API publicada](#api-publicada)
+- [Despliegue en Render y Aiven](#despliegue-en-render-y-aiven)
+- [Convención de commits](#convención-de-commits)
+- [Licencia](#licencia)
 
 ## Tecnologías
 
@@ -174,6 +199,32 @@ El `Dockerfile` compila la aplicación y la ejecuta con la memoria limitada para
 4. Cuando termine el despliegue, abre `/swagger-ui.html` en la URL pública.
 
 Si falta una variable obligatoria, la aplicación no arranca. En el plan gratuito, la primera petición después de un rato de inactividad puede tardar cerca de un minuto.
+
+## Convención de commits
+
+Los commits siguen [Conventional Commits](https://www.conventionalcommits.org/es/v1.0.0/). El alcance indica el taller:
+
+```
+<tipo>(<alcance>): <resumen en imperativo>
+```
+
+| Tipo | Cuándo se usa | Ejemplo del historial |
+|---|---|---|
+| `feat` | Función nueva | `feat(taller-5.2): configurar CORS de forma global` |
+| `fix` | Corrección de un error | `fix(auth): rechazar tokens vencidos` |
+| `docs` | Solo documentación | `docs(taller-6.1): agregar los enlaces de la API publicada` |
+| `refactor` | Reorganizar código sin cambiar su comportamiento | `refactor: mover la validación al servicio` |
+| `test` | Pruebas | `test: cubrir el endpoint de estadísticas` |
+| `chore` | Configuración o dependencias | `chore: configurar el repositorio` |
+
+Reglas:
+
+- El resumen va en **imperativo** ("agregar", no "agregué"), en minúscula, sin punto final y con **máximo 72 caracteres**.
+- Un commit = un cambio con sentido propio.
+- El cuerpo, separado por una línea en blanco, explica **qué** cambió y **por qué**.
+- Nunca se suben secretos: las credenciales de producción van en variables de entorno.
+
+Plantilla incluida: [`.gitmessage`](.gitmessage). Para usarla: `git config commit.template .gitmessage`.
 
 ## Licencia
 
